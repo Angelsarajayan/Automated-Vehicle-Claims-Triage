@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    smart_claims_medallion_e2e:
+      name: smart_claims_medallion_e2e
+      tasks:
+        - task_key: bronze_ingest
+          pipeline_task:
+            pipeline_id: <PIPELINE_ID>
+        - task_key: silver_transform
+          depends_on:
+            - task_key: bronze_ingest
+          pipeline_task:
+            pipeline_id: <PIPELINE_ID>
+        - task_key: gold_marts
+          depends_on:
+            - task_key: silver_transform
+          pipeline_task:
+            pipeline_id: <PIPELINE_ID>
+        - task_key: validate_gold
+          depends_on:
+            - task_key: gold_marts
+          notebook_task:
+            notebook_path: /Workspace/Users/<email>/validate_gold
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/<email>
